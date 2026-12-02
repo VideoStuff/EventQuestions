@@ -11,6 +11,7 @@ The app is one self-contained file and loads nothing from the internet. On the *
 - Keep the file in one folder (not Downloads) with the same name. The browser keeps your shows with the file's location, so moving or renaming it hides them until you open your show files again.
 - To update, download the app again from the newest version (the website) and save it over your old copy, same name and folder.
 - Use Chrome, Edge or Firefox; Safari is less reliable at keeping data for local files. Keep downloading your show files: they're your backup.
+- If you see "Show Sheets is starting…" and it stays, the app couldn't run. Usually the file is open in a preview (Outlook, Teams, OneDrive, SharePoint or an email): save it to a folder and double-click it there. Otherwise download it again, as the copy may be incomplete.
 
 ## Saving your work
 
@@ -59,6 +60,7 @@ The version number shows next to **Show Sheets** at the top of every page, on pr
 
 | Version | Changes |
 |---|---|
+| v2.1.1 | No more blank white page when the app can't start: it explains why instead (opened in a preview such as Outlook, Teams or OneDrive, an incomplete file, or a very old browser), and a problem while starting shows a message. |
 | v2.1 | **Download app for offline use** on the Shows page (under **Use it offline**) saves the app as one file, `Show Sheets.html`, that works with no internet. |
 | v2.0 | Items are show-specific: new shows start empty and each section offers the built-in items as **suggestions** to click (or **Add all**); add your own checkboxes or written answers to a show; remove any item from a show with **×**. The Questions page is now **Suggestions**. Existing shows and show files keep all their items. |
 | v1.9 | Mark a section as **Not used** for a show (checkbox on its header): shown on the collapsed header and in the sidebar, left out of progress, printed as not used; answers are kept. |
