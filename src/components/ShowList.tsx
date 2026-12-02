@@ -4,6 +4,8 @@ import { applyShowFile, downloadBackup, mergeBank, readFile } from "../files";
 import { activeQuestions, hasAnswer } from "../types";
 import { go } from "../router";
 import { needsDownload } from "./ShowEditor";
+import { OFFLINE_FILE_NAME, downloadApp, isOfflineCopy } from "../offline";
+import { APP_VERSION } from "../version";
 
 const dateRange = (a: string, b: string) => (!a ? "" : b && b !== a ? `${a} – ${b}` : a);
 
@@ -133,6 +135,21 @@ export default function ShowList({ data, update }: { data: Data; update: Update 
           <span className="muted"> (one file, opens with Open show file)</span>
         </p>
       )}
+
+      <details className="card offline-card">
+        <summary><strong>Use it offline</strong>{isOfflineCopy && <span className="muted small"> · you&apos;re using an offline copy (v{APP_VERSION})</span>}</summary>
+        <p className="small">
+          Saves this app (v{APP_VERSION}) as one file, <strong>{OFFLINE_FILE_NAME}</strong>. Double-click it to open it in
+          your browser; it works with no internet connection.
+        </p>
+        <ul className="small muted">
+          <li>Keep it in one folder (not Downloads). Your shows are kept with the file&apos;s location, so moving or renaming it
+            hides them until you open your show files again.</li>
+          <li>To update, download it from the newest version of the app and save it over your old copy, same name and folder.</li>
+          <li>Use Chrome, Edge or Firefox. Keep downloading your show files: they&apos;re your backup.</li>
+        </ul>
+        <button type="button" className="secondary" onClick={downloadApp}>Download app for offline use</button>
+      </details>
     </div>
   );
 }

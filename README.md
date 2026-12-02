@@ -2,7 +2,16 @@
 
 An info sheet for each show: fill it in on your first call with the PM or producer, and keep adding to it as details firm up. It's for you, not something you send out.
 
-**Open the app:** the GitHub Pages link for this repository (Settings → Pages), or download `docs/index.html` and open it in a browser. It's one self-contained file and works offline.
+**Open the app:** the GitHub Pages link for this repository (Settings → Pages), or use it offline.
+
+### Using it offline
+
+The app is one self-contained file and loads nothing from the internet. On the **Shows** page, open **Use it offline** and click **Download app for offline use**: it saves the version you're running as `Show Sheets.html`. Double-click that file to open it in your browser, with or without internet. (Downloading `docs/index.html` from GitHub works too.)
+
+- Keep the file in one folder (not Downloads) with the same name. The browser keeps your shows with the file's location, so moving or renaming it hides them until you open your show files again.
+- To update, download the app again from the newest version (the website) and save it over your old copy, same name and folder.
+- Use Chrome, Edge or Firefox; Safari is less reliable at keeping data for local files. Keep downloading your show files: they're your backup.
+- If you see "Show Sheets is starting…" and it stays, the app couldn't run. Usually the file is open in a preview (Outlook, Teams, OneDrive, SharePoint or an email): save it to a folder and double-click it there. Otherwise download it again, as the copy may be incomplete.
 
 ## Saving your work
 
@@ -51,6 +60,8 @@ The version number shows next to **Show Sheets** at the top of every page, on pr
 
 | Version | Changes |
 |---|---|
+| v2.1.1 | No more blank white page when the app can't start: it explains why instead (opened in a preview such as Outlook, Teams or OneDrive, an incomplete file, or a very old browser), and a problem while starting shows a message. |
+| v2.1 | **Download app for offline use** on the Shows page (under **Use it offline**) saves the app as one file, `Show Sheets.html`, that works with no internet. |
 | v2.0 | Items are show-specific: new shows start empty and each section offers the built-in items as **suggestions** to click (or **Add all**); add your own checkboxes or written answers to a show; remove any item from a show with **×**. The Questions page is now **Suggestions**. Existing shows and show files keep all their items. |
 | v1.9 | Mark a section as **Not used** for a show (checkbox on its header): shown on the collapsed header and in the sidebar, left out of progress, printed as not used; answers are kept. |
 | v1.8 | New Cameras category in Video System (the Cameras question moved there from Sources & Playback, plus camera checklist items). |
@@ -77,6 +88,7 @@ npm run build   # typecheck and rebuild docs/index.html (commit it)
 src/App.tsx                    page switching (hash routes: #/, #/show/<id>, #/questions)
 src/store.ts                   data kept in the browser (localStorage) and all edits
 src/files.ts                   download and open .json show, backup and question-list files
+src/offline.ts                 "Download app for offline use" (saves the running page as one file)
 src/led.ts                     LED wall math and panel specs
 src/projection.ts              projection screen sizes and math
 src/seed.ts                    starting suggestions and sections
