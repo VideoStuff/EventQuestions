@@ -139,6 +139,13 @@ label.check { display: flex; gap: 8px; align-items: center; font-weight: 500; }
 label.check input[type=checkbox] { width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
 .tag { font-size: 0.72rem; font-weight: 500; color: var(--muted); border: 1px dashed var(--border); border-radius: 999px; padding: 0 8px; display: inline-flex; gap: 6px; align-items: center; }
 .add-q { margin-top: 4px; font-size: 0.9rem; }
+.remove-item { margin-left: auto; color: var(--muted); font-size: 1.1rem; line-height: 1; padding: 0 4px; opacity: 0.6; }
+.remove-item:hover, .remove-item:focus-visible { color: var(--warn); opacity: 1; }
+label.check .remove-item { margin-left: 4px; }
+.suggest { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 4px; }
+.chip { background: transparent; color: var(--text); border: 1px dashed var(--border); border-radius: 999px; padding: 3px 10px; font-size: 0.85rem; font-weight: 500; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.empty-cat { margin: 4px 0; }
 .add-q-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 1px dashed var(--border); align-items: center; }
 .danger-zone { margin-top: 24px; }
 @media (max-width: 860px) {

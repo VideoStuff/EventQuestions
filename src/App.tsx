@@ -24,7 +24,7 @@ export default function App() {
         <nav className="wide row">
           <a href="#/" className="brand">Show Sheets <span className="version">v{APP_VERSION}</span></a>
           <a href="#/">Shows</a>
-          <a href="#/questions">Questions</a>
+          <a href="#/questions">Suggestions</a>
           {page === "show" && show && <span className="muted small crumb">{show.meta.op_number || show.meta.name}</span>}
         </nav>
       </header>

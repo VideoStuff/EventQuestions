@@ -20,12 +20,12 @@ The sidebar on each show says whether the latest changes have been downloaded, a
 ## What's on a sheet
 
 - **Show details:** OP number, show name, client, dates.
-- **Questions and checklist by category, in three groups:**
+- **Sections in three groups** (these are the same on every show):
   - **General Info:** Project Info, Schedule & Travel, Client Needs, Crew, Documents & Files
   - **Video System:** LED Walls, Projection & Screens, Monitors & DSMs, Switching & Routing, Cameras, Sources & Playback, Records & Streaming
   - **Room Setup:** FOH, Video Village, BOH, Rigging/Power/Cabling, Stage
 
-   Questions get a written answer; checklist items get a checkbox and a note. The starting list comes from *PM Questions and Checklist.xlsx*.
+   **What goes in each section is up to each show.** A new show starts empty: each section offers **suggestions** (☐ = a checkbox with a note, ✎ = a written answer) that you click to add, or **Add all** for the whole section, or **Add every suggestion** at the top of a new sheet. You can also add your own checkboxes and written answers. The starting suggestions come from *PM Questions and Checklist.xlsx*.
 - **LED wall planner:** as many walls as the show needs, each sized by **width × height in feet** (rounded to whole panels) or by **panel count**. Shows the real size (ft-in, decimal ft, meters), resolution, aspect ratio, panel count, pixel pitch, max power and panel weight; a quantity field covers identical walls, and a totals line adds up panels by type and power.
   - **ROE Diamond 2.6**: 500 × 500 mm, 192 × 192 px, 180 W.
   - **ROE Graphite 2.6**: 500 × 1000 mm, 192 × 384 px, 320 W, plus 500 × 500 half panels (160 W).
@@ -37,11 +37,13 @@ The sidebar on each show says whether the latest changes have been downloaded, a
 - **Print / PDF** view of the whole sheet with an LED wall table.
 - **Duplicate** a show (under **More** at the bottom of a sheet) to start a similar one.
 
-## Adding questions
+## Items and suggestions
 
-- On a sheet, **+ Add question** under any category. Tick **Add to every show** to add it to your question list, or untick it to keep it on this show only.
-- The **Questions** page edits the list every show uses: wording, question vs. checklist item, category, order, archive; and add, rename, reorder or delete categories.
-- **Download list** / **Load list** on the Questions page move your question list to another computer. Loading adds and updates questions; it never removes any.
+- On a sheet, click a suggestion to add it to the show. The **×** next to an item takes it off the show: a suggestion goes back to the suggestion list (anything you wrote is kept and comes back if you add it again); your own item is deleted after you confirm.
+- **+ Add your own item** under any section adds a checkbox or written answer to this show only. Tick **Also save as a suggestion for future shows** to offer it on other shows too.
+- The **Suggestions** page edits the suggestion list: wording, checkbox vs. written answer, section, order, archive (archived items are no longer suggested); and add, rename, reorder or delete sections. Nothing there is added to a show until you pick it on the sheet.
+- **Download list** / **Load list** on the Suggestions page move your suggestions to another computer. Loading adds and updates; it never removes any.
+- Shows made before v2.0 keep every item they had.
 
 ## Versions
 
@@ -49,6 +51,7 @@ The version number shows next to **Show Sheets** at the top of every page, on pr
 
 | Version | Changes |
 |---|---|
+| v2.0 | Items are show-specific: new shows start empty and each section offers the built-in items as **suggestions** to click (or **Add all**); add your own checkboxes or written answers to a show; remove any item from a show with **×**. The Questions page is now **Suggestions**. Existing shows and show files keep all their items. |
 | v1.9 | Mark a section as **Not used** for a show (checkbox on its header): shown on the collapsed header and in the sidebar, left out of progress, printed as not used; answers are kept. |
 | v1.8 | New Cameras category in Video System (the Cameras question moved there from Sources & Playback, plus camera checklist items). |
 | v1.7 | Categories grouped under General Info, Video System and Room Setup on the sheet, sidebar, printout and Questions page; a category's group can be changed. |
@@ -76,11 +79,11 @@ src/store.ts                   data kept in the browser (localStorage) and all e
 src/files.ts                   download and open .json show, backup and question-list files
 src/led.ts                     LED wall math and panel specs
 src/projection.ts              projection screen sizes and math
-src/seed.ts                    starting questions and categories
+src/seed.ts                    starting suggestions and sections
 src/components/ShowList.tsx    shows list, new show, open files
 src/components/ShowEditor.tsx  the sheet
 src/components/LedWalls.tsx    LED wall planner
 src/components/ProjectionScreens.tsx  projection screen planner
-src/components/QuestionsPage.tsx
+src/components/QuestionsPage.tsx    the Suggestions page
 src/components/PrintView.tsx
 ```
