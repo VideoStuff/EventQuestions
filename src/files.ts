@@ -159,11 +159,15 @@ export function applyShowFile(data: Data, file: ShowFile, asCopy: boolean): { da
     if (same) catMap.set(c.id, same.id);
     else { bank.categories.push(c); catMap.set(c.id, c.id); }
   }
+  // The file lists the items on the sheet: ones this browser has as suggestions are picked,
+  // the rest become custom items on the show.
   const known = new Set(bank.questions.map((q) => q.id));
+  const items: string[] = [];
   const extra: Question[] = [];
   for (const raw of file.questions ?? []) {
     const q = cleanQuestion(raw);
-    if (!q || known.has(q.id)) continue;
+    if (!q) continue;
+    if (known.has(q.id)) { if (!items.includes(q.id)) items.push(q.id); continue; }
     const categoryId = catMap.get(q.categoryId) ?? q.categoryId;
     if (!bank.categories.some((c) => c.id === categoryId)) continue;
     const { archived: _a, ...rest } = q;
@@ -182,6 +186,7 @@ export function applyShowFile(data: Data, file: ShowFile, asCopy: boolean): { da
     notUsed: Array.isArray(src.notUsed)
       ? [...new Set(src.notUsed.filter((x): x is string => typeof x === "string").slice(0, 200).map((x) => catMap.get(x) ?? x.slice(0, 60)))]
       : [],
+    items,
     extra,
     createdAt: typeof src.createdAt === "string" ? src.createdAt : t,
     updatedAt: typeof src.updatedAt === "string" ? src.updatedAt : t,

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { addQuestion, deleteShow, duplicateShow, markDownloaded, patchShow, removeShowQuestion, type Update } from "../store";
+import { addQuestion, deleteShow, duplicateShow, markDownloaded, patchShow, pickItems, removeShowQuestion, unpickItem, type Update } from "../store";
 import { downloadShow } from "../files";
-import { GROUPS, activeQuestions, groupOf, hasAnswer, isNotUsed, questionsFor, type Answer, type Category, type Bank, type Question, type Show } from "../types";
+import { GROUPS, activeQuestions, groupOf, hasAnswer, isNotUsed, questionsFor, suggestionsFor, type Answer, type Category, type Bank, type Question, type Show } from "../types";
 import LedWalls from "./LedWalls";
 import ProjectionScreens from "./ProjectionScreens";
 import { go } from "../router";
@@ -26,7 +26,9 @@ export default function ShowEditor({ show, bank, update }: { show: Show; bank: B
   };
   const unsaved = needsDownload(show);
 
-  const sections = bank.categories.filter((c) => byCat(c.id).length || c.special);
+  // Every section shows, even with nothing picked yet, so its suggestions can be added.
+  const sections = bank.categories;
+  const allSuggestions = bank.categories.flatMap((c) => suggestionsFor(show, bank, c.id));
   const { open, toggle, setAll } = useOpenSet("show-sheets:open-sections", [bank.categories[0]?.id ?? ""]);
   const jump = (id: string) => {
     toggle(id, true);
@@ -100,6 +102,20 @@ export default function ShowEditor({ show, bank, update }: { show: Show; bank: B
           </div>
         </section>
 
+        {questions.length === 0 && (
+          <section className="card notice no-print">
+            <p style={{ marginTop: 0 }}>
+              This sheet starts empty. In each section, click a <strong>suggestion</strong> to add it, or add your own
+              checkbox or question.
+            </p>
+            {allSuggestions.length > 0 && (
+              <button type="button" className="secondary" onClick={() => pickItems(update, show.id, allSuggestions.map((q) => q.id))}>
+                Add every suggestion ({allSuggestions.length})
+              </button>
+            )}
+          </section>
+        )}
+
         {groups.map((g) => {
           const pg = progress(g.cats);
           const allOpen = g.cats.every((c) => open.has(c.id));
@@ -120,6 +136,7 @@ export default function ShowEditor({ show, bank, update }: { show: Show; bank: B
           const isOpen = open.has(c.id);
           const extra = plannerSummary(c.special);
           const off = isNotUsed(show, c.id);
+          const sugg = suggestionsFor(show, bank, c.id);
           return (
             <section key={c.id} id={`cat-${c.id}`} className={`category ${isOpen ? "open" : ""} ${off ? "not-used" : ""}`}>
               <h3 className="cat-bar">
@@ -153,7 +170,7 @@ export default function ShowEditor({ show, bank, update }: { show: Show; bank: B
                 <div className="qa" key={q.id}>
                   <label htmlFor={`q-${q.id}`}>
                     {q.text}
-                    <QuestionTags q={q} show={show} onRemove={() => removeQuestion(q)} />
+                    <ItemTags q={q} show={show} onRemove={() => removeItem(q)} />
                   </label>
                   <AutoTextarea id={`q-${q.id}`} value={answers[q.id]?.text ?? ""} onChange={(v) => setAnswer(q.id, { text: v })} />
                 </div>
@@ -166,7 +183,7 @@ export default function ShowEditor({ show, bank, update }: { show: Show; bank: B
                       <label className="check">
                         <input type="checkbox" checked={!!answers[q.id]?.checked} onChange={(e) => setAnswer(q.id, { checked: e.target.checked })} />
                         <span>{q.text}</span>
-                        <QuestionTags q={q} show={show} onRemove={() => removeQuestion(q)} />
+                        <ItemTags q={q} show={show} onRemove={() => removeItem(q)} />
                       </label>
                       <input
                         className="note"
@@ -181,9 +198,33 @@ export default function ShowEditor({ show, bank, update }: { show: Show; bank: B
                 </ul>
               )}
 
-              <AddQuestion
-                onAdd={(text, kind, everyShow) => {
-                  addQuestion(update, { categoryId: c.id, text, kind }, everyShow ? undefined : show.id);
+              {qs.length === 0 && <p className="muted small empty-cat">Nothing on this show yet.</p>}
+
+              {sugg.length > 0 && (
+                <div className="suggest no-print">
+                  <span className="muted small">Suggestions:</span>
+                  {sugg.map((q) => (
+                    <button
+                      type="button"
+                      key={q.id}
+                      className="chip"
+                      title={q.kind === "check" ? "Add as a checkbox" : "Add as a written answer"}
+                      onClick={() => pickItems(update, show.id, [q.id])}
+                    >
+                      <span aria-hidden="true">{q.kind === "check" ? "☐" : "✎"}</span> {q.text}
+                    </button>
+                  ))}
+                  {sugg.length > 1 && (
+                    <button type="button" className="link small" onClick={() => pickItems(update, show.id, sugg.map((q) => q.id))}>
+                      Add all
+                    </button>
+                  )}
+                </div>
+              )}
+
+              <AddItem
+                onAdd={(text, kind, saveSuggestion) => {
+                  addQuestion(update, { categoryId: c.id, text, kind }, { id: show.id, showOnly: !saveSuggestion });
                 }}
               />
               </div>
@@ -219,22 +260,35 @@ export default function ShowEditor({ show, bank, update }: { show: Show; bank: B
     </div>
   );
 
-  function removeQuestion(q: Question) {
-    if (confirm(`Remove "${q.text}" from this show?`)) removeShowQuestion(update, show.id, q.id);
+  // Suggestions go back to the suggestion list (their answer is kept); custom items are deleted.
+  function removeItem(q: Question) {
+    if (show.extra.some((x) => x.id === q.id)) {
+      if (confirm(`Delete "${q.text}" from this show? It's your own item, so anything written in it is deleted too.`)) {
+        removeShowQuestion(update, show.id, q.id);
+      }
+    } else {
+      unpickItem(update, show.id, q.id);
+    }
   }
 }
 
-function QuestionTags({ q, show, onRemove }: { q: Question; show: Show; onRemove: () => void }) {
-  if (show.extra.some((x) => x.id === q.id)) {
-    return (
-      <span className="tag">
-        this show only
-        <button type="button" className="link" onClick={(e) => { e.preventDefault(); onRemove(); }} aria-label={`Remove ${q.text}`}>×</button>
-      </span>
-    );
-  }
-  if (q.archived) return <span className="tag">archived</span>;
-  return null;
+function ItemTags({ q, show, onRemove }: { q: Question; show: Show; onRemove: () => void }) {
+  const custom = show.extra.some((x) => x.id === q.id);
+  return (
+    <>
+      {custom && <span className="tag">this show only</span>}
+      {!custom && q.archived && <span className="tag">archived</span>}
+      <button
+        type="button"
+        className="link remove-item no-print"
+        title={custom ? "Delete from this show" : "Remove from this show (back to suggestions)"}
+        aria-label={`Remove ${q.text} from this show`}
+        onClick={(e) => { e.preventDefault(); onRemove(); }}
+      >
+        ×
+      </button>
+    </>
+  );
 }
 
 function AutoTextarea({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
@@ -248,14 +302,14 @@ function AutoTextarea({ id, value, onChange }: { id: string; value: string; onCh
   return <textarea ref={ref} id={id} rows={1} value={value} maxLength={20000} onChange={(e) => onChange(e.target.value)} />;
 }
 
-function AddQuestion({ onAdd }: { onAdd: (text: string, kind: "text" | "check", everyShow: boolean) => void }) {
+function AddItem({ onAdd }: { onAdd: (text: string, kind: "text" | "check", saveSuggestion: boolean) => void }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
-  const [kind, setKind] = useState<"text" | "check">("text");
-  const [everyShow, setEveryShow] = useState(true);
+  const [kind, setKind] = useState<"text" | "check">("check");
+  const [saveSuggestion, setSaveSuggestion] = useState(false);
 
   if (!open) {
-    return <button type="button" className="link add-q no-print" onClick={() => setOpen(true)}>+ Add question</button>;
+    return <button type="button" className="link add-q no-print" onClick={() => setOpen(true)}>+ Add your own item</button>;
   }
   return (
     <form
@@ -263,19 +317,19 @@ function AddQuestion({ onAdd }: { onAdd: (text: string, kind: "text" | "check", 
       onSubmit={(e) => {
         e.preventDefault();
         if (!text.trim()) return;
-        onAdd(text.trim().slice(0, 300), kind, everyShow);
+        onAdd(text.trim().slice(0, 300), kind, saveSuggestion);
         setText("");
         setOpen(false);
       }}
     >
-      <input autoFocus required value={text} onChange={(e) => setText(e.target.value)} placeholder="New question" maxLength={300} aria-label="New question" />
+      <input autoFocus required value={text} onChange={(e) => setText(e.target.value)} placeholder="New item" maxLength={300} aria-label="New item" />
       <select value={kind} onChange={(e) => setKind(e.target.value as "text" | "check")} aria-label="Type">
-        <option value="text">Question</option>
-        <option value="check">Checklist item</option>
+        <option value="check">Checkbox</option>
+        <option value="text">Written answer</option>
       </select>
       <label className="check small">
-        <input type="checkbox" checked={everyShow} onChange={(e) => setEveryShow(e.target.checked)} />
-        <span>Add to every show</span>
+        <input type="checkbox" checked={saveSuggestion} onChange={(e) => setSaveSuggestion(e.target.checked)} />
+        <span>Also save as a suggestion for future shows</span>
       </label>
       <div className="row">
         <button type="submit">Add</button>

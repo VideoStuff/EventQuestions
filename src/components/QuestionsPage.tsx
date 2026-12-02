@@ -23,7 +23,7 @@ export default function QuestionsPage({ data, update }: { data: Data; update: Up
   return (
     <div className="narrow">
       <div className="spread">
-        <h1>Questions</h1>
+        <h1>Suggestions</h1>
         <div className="row">
           <button type="button" className="secondary" onClick={() => downloadQuestions(data.bank)}>Download list</button>
           <button type="button" className="secondary" onClick={() => fileInput.current?.click()}>Load list…</button>
@@ -40,7 +40,7 @@ export default function QuestionsPage({ data, update }: { data: Data; update: Up
                 const p = await readFile(f);
                 const bank = p.kind === "show" ? { categories: p.file.categories, questions: p.file.questions.filter((q) => !q.showOnly) } : p.file.bank;
                 update((d) => ({ ...d, bank: mergeBank(d.bank, bank) }));
-                setMsg({ kind: "notice", text: `Added the questions from "${f.name}". Nothing was removed.` });
+                setMsg({ kind: "notice", text: `Added the suggestions from "${f.name}". Nothing was removed.` });
               } catch (err) {
                 setMsg({ kind: "error", text: (err as Error).message });
               }
@@ -49,9 +49,10 @@ export default function QuestionsPage({ data, update }: { data: Data; update: Up
         </div>
       </div>
       <p className="muted">
-        This is the list every show sheet uses, kept in this browser. Changes apply to all shows; answers you already wrote
-        are kept. Archived items are hidden from shows where they weren&apos;t answered. Use <strong>Download list</strong> to
-        move your questions to another computer, and <strong>Load list</strong> there (it adds and updates, never removes).
+        These are the suggestions offered in each section of a show sheet, kept in this browser. Click a suggestion on a
+        sheet to add it to that show; nothing is added to a show until you pick it. Changing wording here changes it on
+        shows that use it, and answers are kept. Archived items are no longer suggested. Use <strong>Download list</strong>
+        to move your suggestions to another computer, and <strong>Load list</strong> there (it adds and updates, never removes).
       </p>
       {msg && <div className={`card ${msg.kind}`}>{msg.text}</div>}
 
@@ -101,8 +102,8 @@ export default function QuestionsPage({ data, update }: { data: Data; update: Up
                       onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                     />
                     <select value={q.kind} aria-label="Type" onChange={(e) => editQuestion(update, q.id, { kind: e.target.value as QuestionKind })}>
-                      <option value="text">Question</option>
-                      <option value="check">Checklist</option>
+                      <option value="text">Written answer</option>
+                      <option value="check">Checkbox</option>
                     </select>
                     <select value={c.id} aria-label="Category" onChange={(e) => editQuestion(update, q.id, { categoryId: e.target.value })}>
                       {categories.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
@@ -130,10 +131,10 @@ export default function QuestionsPage({ data, update }: { data: Data; update: Up
                 e.currentTarget.reset();
               }}
             >
-              <input name="text" placeholder="New question or checklist item" maxLength={300} required aria-label={`New question in ${c.name}`} />
+              <input name="text" placeholder="New suggestion" maxLength={300} required aria-label={`New suggestion in ${c.name}`} />
               <select name="kind" aria-label="Type">
-                <option value="text">Question</option>
-                <option value="check">Checklist</option>
+                <option value="text">Written answer</option>
+                <option value="check">Checkbox</option>
               </select>
               <button className="small-btn" type="submit">Add</button>
             </form>

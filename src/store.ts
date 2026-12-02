@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { migrateBank, seedBank } from "./seed";
 import { newWall, sanitizeWalls } from "./led";
 import { newScreen, sanitizeScreens } from "./projection";
-import { groupOf, newId, type GroupId, type Answer, type Bank, type Category, type Question, type Show, type ShowMeta } from "./types";
+import { groupOf, newId, pickedIds, type GroupId, type Answer, type Bank, type Category, type Question, type Show, type ShowMeta } from "./types";
 
 const KEY = "show-sheets:v1";
 
@@ -14,12 +14,21 @@ export interface Data {
 
 export type StorageState = "ok" | "unavailable";
 
+/** Set when loading had to update older data, so it gets saved straight away. */
+let upgradedOnLoad = false;
+
 function load(): { data: Data; storage: StorageState } {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const d = JSON.parse(raw) as Data;
-      if (d?.bank?.categories && Array.isArray(d.shows)) return { data: { bank: migrateBank(d.bank), shows: d.shows.map((s) => ({ ...s, screens: s.screens ?? [] })) }, storage: "ok" };
+      if (d?.bank?.categories && Array.isArray(d.shows)) {
+        const bank = migrateBank(d.bank);
+        // Shows from before v2.0 keep every item they showed, now as picked items.
+        upgradedOnLoad = d.shows.some((s) => !s.items);
+        const shows = d.shows.map((s) => ({ ...s, screens: s.screens ?? [], items: pickedIds(s, bank) }));
+        return { data: { bank, shows }, storage: "ok" };
+      }
     }
     localStorage.setItem("show-sheets:probe", "1");
     localStorage.removeItem("show-sheets:probe");
@@ -31,7 +40,7 @@ function load(): { data: Data; storage: StorageState } {
 
 export function useData() {
   const [{ data, storage }, setState] = useState(load);
-  const skipSave = useRef(true);
+  const skipSave = useRef(!upgradedOnLoad);
 
   useEffect(() => {
     if (skipSave.current) { skipSave.current = false; return; }
@@ -68,11 +77,11 @@ const now = () => new Date().toISOString();
 export function createShow(update: Update, meta: ShowMeta): string {
   const id = newId("show");
   const t = now();
-  update((d) => ({ ...d, shows: [{ id, meta, answers: {}, walls: [], screens: [], extra: [], createdAt: t, updatedAt: t }, ...d.shows] }));
+  update((d) => ({ ...d, shows: [{ id, meta, answers: {}, walls: [], screens: [], items: [], extra: [], createdAt: t, updatedAt: t }, ...d.shows] }));
   return id;
 }
 
-export function patchShow(update: Update, id: string, patch: Partial<Pick<Show, "meta" | "answers" | "walls" | "screens" | "extra" | "notUsed">>) {
+export function patchShow(update: Update, id: string, patch: Partial<Pick<Show, "meta" | "answers" | "walls" | "screens" | "items" | "extra" | "notUsed">>) {
   update((d) => ({
     ...d,
     shows: d.shows.map((s) => (s.id === id ? { ...s, ...patch, updatedAt: now() } : s)),
@@ -108,15 +117,43 @@ export function duplicateShow(update: Update, show: Show): string {
 
 // ---------- question list ----------
 
-export function addQuestion(update: Update, q: Omit<Question, "id">, showId?: string): Question {
+/**
+ * Add to the suggestion list. With `show`, it's also put on that show: as a custom item that belongs
+ * to the show only (`showOnly`), or as a new suggestion that's picked on the show.
+ */
+export function addQuestion(update: Update, q: Omit<Question, "id">, show?: { id: string; showOnly: boolean }): Question {
   const question = { ...q, id: newId("q") };
-  update((d) =>
-    showId
-      ? { ...d, shows: d.shows.map((s) => (s.id === showId ? { ...s, extra: [...s.extra, question], updatedAt: now() } : s)) }
-      : { ...d, bank: { ...d.bank, questions: [...d.bank.questions, question] } }
-  );
+  update((d) => {
+    if (show?.showOnly) {
+      return { ...d, shows: d.shows.map((s) => (s.id === show.id ? { ...s, extra: [...s.extra, question], updatedAt: now() } : s)) };
+    }
+    const bank = { ...d.bank, questions: [...d.bank.questions, question] };
+    if (!show) return { ...d, bank };
+    return {
+      bank,
+      shows: d.shows.map((s) => (s.id === show.id ? { ...s, items: [...pickedIds(s, d.bank), question.id], updatedAt: now() } : s)),
+    };
+  });
   return question;
 }
+
+/** Put suggestions on a show. */
+export const pickItems = (update: Update, showId: string, ids: string[]) =>
+  update((d) => ({
+    ...d,
+    shows: d.shows.map((s) => {
+      if (s.id !== showId) return s;
+      const have = pickedIds(s, d.bank);
+      return { ...s, items: [...have, ...ids.filter((id) => !have.includes(id))], updatedAt: now() };
+    }),
+  }));
+
+/** Take a suggestion off a show. Its answer is kept, so it comes back if the item is picked again. */
+export const unpickItem = (update: Update, showId: string, id: string) =>
+  update((d) => ({
+    ...d,
+    shows: d.shows.map((s) => (s.id === showId ? { ...s, items: pickedIds(s, d.bank).filter((x) => x !== id), updatedAt: now() } : s)),
+  }));
 
 export const editQuestion = (update: Update, id: string, patch: Partial<Omit<Question, "id">>) =>
   update((d) => {

@@ -53,7 +53,9 @@ export interface Show {
   walls: LedWall[];
   /** Projection screens (older saved shows may not have this). */
   screens: ProjScreen[];
-  /** Questions that belong to this show only. */
+  /** Suggestions (IDs from the shared list) picked for this show. Older shows don't have this: see `pickedIds`. */
+  items?: string[];
+  /** Custom items that belong to this show only. */
   extra: Question[];
   /** Category IDs marked "not used" for this show (older shows don't have this). */
   notUsed?: string[];
@@ -76,10 +78,23 @@ export function hasAnswer(q: Pick<Question, "kind">, a: Answer | undefined): boo
 
 export const newId = (prefix: string) => `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
 
-/** Questions to show on a sheet: the shared list (archived ones only if answered) plus show-only ones. */
+/**
+ * Suggestions picked for a show. Shows made before v2.0 had every item on the shared list
+ * (archived ones only if answered), so those keep exactly what they showed before.
+ */
+export const pickedIds = (show: Show, bank: Bank): string[] =>
+  show.items ?? bank.questions.filter((q) => !q.archived || hasAnswer(q, show.answers[q.id])).map((q) => q.id);
+
+/** Items on a sheet: the picked suggestions (in the shared list's order) plus the show's custom items. */
 export function questionsFor(show: Show, bank: Bank): Question[] {
-  const shared = bank.questions.filter((q) => !q.archived || hasAnswer(q, show.answers[q.id]));
-  return [...shared, ...show.extra];
+  const picked = new Set(pickedIds(show, bank));
+  return [...bank.questions.filter((q) => picked.has(q.id)), ...show.extra];
+}
+
+/** Suggestions for a category that aren't on the show yet (archived ones are never suggested). */
+export function suggestionsFor(show: Show, bank: Bank, categoryId: string): Question[] {
+  const picked = new Set(pickedIds(show, bank));
+  return bank.questions.filter((q) => q.categoryId === categoryId && !q.archived && !picked.has(q.id));
 }
 
 export const isNotUsed = (show: Show, categoryId: string) => !!show.notUsed?.includes(categoryId);
