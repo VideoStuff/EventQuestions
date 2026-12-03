@@ -60,6 +60,7 @@ The version number shows next to **Show Sheets** at the top of every page, on pr
 
 | Version | Changes |
 |---|---|
+| v2.2 | **Delete** button on every show in the Shows list (it asks first, and warns if the show has changes you haven't downloaded). Downloaded show files are never touched. |
 | v2.1.1 | No more blank white page when the app can't start: it explains why instead (opened in a preview such as Outlook, Teams or OneDrive, an incomplete file, or a very old browser), and a problem while starting shows a message. |
 | v2.1 | **Download app for offline use** on the Shows page (under **Use it offline**) saves the app as one file, `Show Sheets.html`, that works with no internet. |
 | v2.0 | Items are show-specific: new shows start empty and each section offers the built-in items as **suggestions** to click (or **Add all**); add your own checkboxes or written answers to a show; remove any item from a show with **×**. The Questions page is now **Suggestions**. Existing shows and show files keep all their items. |

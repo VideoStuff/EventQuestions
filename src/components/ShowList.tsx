@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { createShow, type Data, type Update } from "../store";
+import { createShow, deleteShow, type Data, type Update } from "../store";
 import { applyShowFile, downloadBackup, mergeBank, readFile } from "../files";
 import { activeQuestions, hasAnswer } from "../types";
 import { go } from "../router";
@@ -113,7 +113,8 @@ export default function ShowList({ data, update }: { data: Data; update: Update 
           const qs = activeQuestions(s, data.bank);
           const done = qs.filter((q) => hasAnswer(q, s.answers[q.id])).length;
           return (
-            <a href={`#/show/${s.id}`} className="card show-row" key={s.id}>
+            <div className="show-item" key={s.id}>
+            <a href={`#/show/${s.id}`} className="card show-row">
               <div className="spread">
                 <strong>{s.meta.op_number && <span className="op">{s.meta.op_number}</span>} {s.meta.name || "Untitled show"}</strong>
                 <span className="muted small">{done}/{qs.length} filled</span>
@@ -126,6 +127,20 @@ export default function ShowList({ data, update }: { data: Data; update: Update 
               </div>
               <div className="bar"><span style={{ width: `${qs.length ? (done / qs.length) * 100 : 0}%` }} /></div>
             </a>
+            <div className="show-actions">
+              <button
+                type="button"
+                className="link small danger-text"
+                onClick={() => {
+                  const label = s.meta.name || s.meta.op_number || "this show";
+                  const warn = needsDownload(s) ? "\n\nIt has changes you have NOT downloaded yet, so deleting it loses them." : "";
+                  if (confirm(`Delete "${label}" from this browser? Show files you downloaded are not affected.${warn}`)) deleteShow(update, s.id);
+                }}
+              >
+                Delete
+              </button>
+            </div>
+            </div>
           );
         })}
 
