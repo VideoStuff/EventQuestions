@@ -57,7 +57,7 @@ export function showFileName(show: Show) {
   return safeName([show.meta.op_number, show.meta.name || "Untitled show"].filter(Boolean).join(" ")) + ".json";
 }
 
-function toShowFile(show: Show, bank: Bank): ShowFile {
+export function toShowFile(show: Show, bank: Bank): ShowFile {
   const qs = questionsFor(show, bank);
   const catIds = new Set(qs.map((q) => q.categoryId));
   const extraIds = new Set(show.extra.map((q) => q.id));

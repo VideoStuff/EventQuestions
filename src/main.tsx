@@ -1,9 +1,11 @@
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import { capturePage } from "./offline";
+import { startPwa } from "./pwa";
 import "./styles.css";
 
 capturePage();
+startPwa();
 // If something breaks while drawing the page, say so instead of leaving it blank.
 createRoot(document.getElementById("root")!, {
   onUncaughtError(error) {

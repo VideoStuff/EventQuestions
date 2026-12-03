@@ -19,7 +19,8 @@ function scriptAtEnd(): Plugin {
         if (start < 0 || end < 0 || start > html.indexOf("</head>")) continue;
         const script = html.slice(start, end + "</script>".length);
         const rest = html.slice(0, start) + html.slice(end + "</script>".length);
-        f.source = rest.replace("</body>", `${script}\n</body>`);
+        // A function, so characters like "$&" inside the app's code are not treated as special by replace().
+        f.source = rest.replace("</body>", () => `${script}\n</body>`);
       }
     },
   };

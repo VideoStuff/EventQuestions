@@ -6,6 +6,8 @@ import { go } from "../router";
 import { needsDownload } from "./ShowEditor";
 import { OFFLINE_FILE_NAME, downloadApp, isOfflineCopy } from "../offline";
 import { APP_VERSION } from "../version";
+import { trashShowFile } from "../folder";
+import FolderCard from "./FolderCard";
 
 const dateRange = (a: string, b: string) => (!a ? "" : b && b !== a ? `${a} – ${b}` : a);
 
@@ -75,6 +77,8 @@ export default function ShowList({ data, update }: { data: Data; update: Update 
         folder, and <strong>Open show file</strong> (or drop files here) to bring it back on any computer.
       </p>
 
+      <FolderCard />
+
       {message && <div className={`card ${message.kind}`}>{message.text}</div>}
 
       <details className="card" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
@@ -134,7 +138,10 @@ export default function ShowList({ data, update }: { data: Data; update: Update 
                 onClick={() => {
                   const label = s.meta.name || s.meta.op_number || "this show";
                   const warn = needsDownload(s) ? "\n\nIt has changes you have NOT downloaded yet, so deleting it loses them." : "";
-                  if (confirm(`Delete "${label}" from this browser? Show files you downloaded are not affected.${warn}`)) deleteShow(update, s.id);
+                  if (confirm(`Delete "${label}" from this browser? Show files you downloaded are not affected. If a show folder is connected, its file moves to the "Deleted shows" folder inside it.${warn}`)) {
+                    void trashShowFile(s.id);
+                    deleteShow(update, s.id);
+                  }
                 }}
               >
                 Delete

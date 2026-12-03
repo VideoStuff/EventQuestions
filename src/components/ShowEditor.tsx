@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { addQuestion, deleteShow, duplicateShow, markDownloaded, patchShow, pickItems, removeShowQuestion, unpickItem, type Update } from "../store";
 import { downloadShow } from "../files";
+import { trashShowFile } from "../folder";
 import { GROUPS, activeQuestions, groupOf, hasAnswer, isNotUsed, questionsFor, suggestionsFor, type Answer, type Category, type Bank, type Question, type Show } from "../types";
 import LedWalls from "./LedWalls";
 import ProjectionScreens from "./ProjectionScreens";
@@ -246,7 +247,8 @@ export default function ShowEditor({ show, bank, update }: { show: Show; bank: B
               type="button"
               className="danger"
               onClick={() => {
-                if (confirm(`Delete "${meta.name || "this show"}" from this browser? Show files you downloaded are not affected.`)) {
+                if (confirm(`Delete "${meta.name || "this show"}" from this browser? Show files you downloaded are not affected. If a show folder is connected, its file moves to the "Deleted shows" folder inside it.`)) {
+                  void trashShowFile(show.id);
                   deleteShow(update, show.id);
                   go("/");
                 }

@@ -302,3 +302,5 @@ table.walls th, table.walls td { border: 1px solid var(--border); padding: 4px 6
 @media (max-width: 640px) { .not-used-toggle { padding: 0 12px 0 2px; } .not-used-toggle span { font-size: 0.75rem; } }
 .cat-body .add-q, .cat-body .led > button.secondary { justify-self: start; }
 .category.not-used .not-used-toggle { color: var(--text); }
+.folder-card p { margin: 6px 0 10px; }
+.folder-chip { margin-left: auto; }

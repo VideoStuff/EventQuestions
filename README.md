@@ -13,6 +13,14 @@ The app is one self-contained file and loads nothing from the internet. On the *
 - Use Chrome, Edge or Firefox; Safari is less reliable at keeping data for local files. Keep downloading your show files: they're your backup.
 - If you see "Show Sheets is starting…" and it stays, the app couldn't run. Usually the file is open in a preview (Outlook, Teams, OneDrive, SharePoint or an email): save it to a folder and double-click it there. Otherwise download it again, as the copy may be incomplete.
 
+## Install it as an app and keep everything in a folder (Windows, Chrome or Edge)
+
+1. Open the GitHub Pages link in Chrome or Edge. Click the **install** icon at the right end of the address bar (or **Install Show Sheets as an app** on the Shows page). It now has its own window and a Start menu / desktop icon, and opens even with no internet.
+2. On the Shows page, click **Choose show folder…** and pick (or create) a folder such as `Documents\Show Sheets`. Every show is saved there as its own `.json` file as you work, and any show files already in the folder are opened.
+3. The next time you open the app the browser may ask you to click **Allow** once to use the folder again. That's a browser safety rule.
+
+Deleting a show moves its file to a `Deleted shows` folder inside your show folder, so nothing is lost by accident. Back the folder up (OneDrive, a drive, etc.) like any other work files.
+
 ## Saving your work
 
 There's no server or account. Two layers keep your work:
@@ -60,6 +68,7 @@ The version number shows next to **Show Sheets** at the top of every page, on pr
 
 | Version | Changes |
 |---|---|
+| v2.3 | **Install as an app and keep shows in a folder.** In Chrome or Edge you can install Show Sheets (own window and icon, works offline), then **Choose show folder** on the Shows page: every show is saved there as its own file as you work, and shows already in the folder open automatically. Deleted shows move to a `Deleted shows` folder inside it. Also fixed a build problem that could corrupt the page when code contained `$&`. |
 | v2.2 | **Delete** button on every show in the Shows list (it asks first, and warns if the show has changes you haven't downloaded). Downloaded show files are never touched. |
 | v2.1.1 | No more blank white page when the app can't start: it explains why instead (opened in a preview such as Outlook, Teams or OneDrive, an incomplete file, or a very old browser), and a problem while starting shows a message. |
 | v2.1 | **Download app for offline use** on the Shows page (under **Use it offline**) saves the app as one file, `Show Sheets.html`, that works with no internet. |

@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { useData } from "./store";
+import { allowFolder, initFolder, saveShows, useFolder } from "./folder";
 import { useRoute } from "./router";
 import ShowList from "./components/ShowList";
 import ShowEditor from "./components/ShowEditor";
@@ -9,6 +11,15 @@ import { APP_VERSION } from "./version";
 export default function App() {
   const { data, storage, update } = useData();
   const [page, id, sub] = useRoute();
+  const folder = useFolder();
+
+  useEffect(() => { void initFolder(update); }, [update]);
+  // Save changed shows to the folder a moment after you stop typing.
+  useEffect(() => {
+    if (folder.status !== "connected") return;
+    const t = setTimeout(() => void saveShows(data), 800);
+    return () => clearTimeout(t);
+  }, [data, folder.status]);
   const show = page === "show" ? data.shows.find((s) => s.id === id) : undefined;
 
   let body;
@@ -25,10 +36,22 @@ export default function App() {
           <a href="#/" className="brand">Show Sheets <span className="version">v{APP_VERSION}</span></a>
           <a href="#/">Shows</a>
           <a href="#/questions">Suggestions</a>
+          {folder.status === "connected" && (
+            <span className="muted small folder-chip" title="Every show is saved to this folder as you work">
+              {folder.error ? "⚠ Not saving to the folder" : `Saved to folder: ${folder.folderName}`}
+            </span>
+          )}
           {page === "show" && show && <span className="muted small crumb">{show.meta.op_number || show.meta.name}</span>}
         </nav>
       </header>
       <main className="wide">
+        {folder.status === "needs-permission" && (
+          <div className="card notice no-print">
+            Your show folder <strong>{folder.folderName}</strong> needs your OK again (the browser asks this after you close it).{" "}
+            <button type="button" onClick={() => void allowFolder()}>Allow</button>
+          </div>
+        )}
+        {folder.error && folder.status !== "unsupported" && <div className="card error no-print">{folder.error}</div>}
         {storage === "unavailable" && (
           <div className="card error no-print">
             This browser isn&apos;t letting the page keep your work (private window or blocked site data). Use
